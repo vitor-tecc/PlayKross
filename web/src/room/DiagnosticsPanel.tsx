@@ -1,6 +1,7 @@
 import { t, useLanguage } from "../i18n";
 import { useState } from "react";
 import { downloadBlob } from "./download";
+import { Icon } from "./Icon";
 import type { ViewerDiagnostics } from "../media/playerDiagnostics";
 export function DiagnosticsPanel({ sample }: { sample: ViewerDiagnostics | null }) {
   useLanguage();
@@ -14,7 +15,7 @@ export function DiagnosticsPanel({ sample }: { sample: ViewerDiagnostics | null 
     } catch { setExportFailed(true); }
   };
   const value = (v: number | null | undefined, unit: string) => v === null || v === undefined ? t("unavailable") : `${v.toFixed(1)} ${unit}`;
-  return <details className="diagnostics"><summary title={t("Playback diagnostics")}><span aria-hidden="true">ⓘ</span><span className="sr-only">{t("Playback diagnostics")}</span></summary>
+  return <details className="diagnostics"><summary title={t("Playback diagnostics")}><Icon name="info" /><span className="sr-only">{t("Playback diagnostics")}</span></summary>
     <div className="diagnostics-content"><dl><dt>{t("Delivered video")}</dt><dd>{sample?.width && sample.height ? `${sample.width} × ${sample.height}` : t("unavailable")} · {sample?.codec ?? t("codec unavailable")}</dd>
       <dt>{t("Received video")}</dt><dd>{value(sample?.receivedMbps, "Mbps")}</dd>
       <dt>{t("Decoded / presented")}</dt><dd>{value(sample?.decodedFps, "FPS")} / {value(sample?.presentedFps, "FPS")}</dd>

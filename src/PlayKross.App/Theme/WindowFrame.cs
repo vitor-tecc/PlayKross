@@ -9,8 +9,8 @@ namespace PlayKross.App.Theme;
 public static class WindowFrame
 {
     private const int UseImmersiveDarkMode = 20, CaptionColor = 35, TextColor = 36;
-    // COLORREF is 0x00BBGGRR: navy #0E182A and text #EDF2F7.
-    private const int Navy = 0x002A180E, Text = 0x00F7F2ED;
+    // COLORREF is 0x00BBGGRR: page color #070A17 and text #EEF2FF.
+    private const int Navy = 0x00170A07, Text = 0x00FFF2EE;
 
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
 

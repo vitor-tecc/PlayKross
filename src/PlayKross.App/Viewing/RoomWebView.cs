@@ -20,7 +20,7 @@ public sealed class RoomWebView : Grid, IDisposable
     private string? playbackScriptId;
     private readonly Grid browserArea = new();
     private readonly TextBlock playbackNoticeText = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-    private readonly Border playbackNotice = new() { Padding = new Thickness(12), Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0E, 0x18, 0x2A)), VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly Border playbackNotice = new() { Padding = new Thickness(12), Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0C, 0x11, 0x26)), VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
     public RoomWebView(string root, RoomHttpClient room, PlaybackAudioGate playbackAudioGate)
     {
         this.root = root; this.room = room; playbackGate = playbackAudioGate;
@@ -33,7 +33,7 @@ public sealed class RoomWebView : Grid, IDisposable
         var reload = new Button { Content = "Reload viewer", Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         AppLanguage.Bind(reload, Button.ContentProperty, "Reload viewer");
         DockPanel.SetDock(reload, Dock.Right); noticeContents.Children.Add(reload); noticeContents.Children.Add(playbackNoticeText);
-        playbackNoticeText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x82, 0xA7, 0xBA));
+        playbackNoticeText.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xBC, 0xC6, 0xEA));
         playbackNotice.Child = noticeContents;
         reload.Click += (_, _) =>
         {

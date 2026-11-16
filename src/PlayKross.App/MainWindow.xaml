@@ -1,13 +1,13 @@
-<Window x:Class="PlayKross.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PlayKross.App.Localization" xmlns:controls="clr-namespace:PlayKross.App.Controls" Style="{StaticResource PlayKrossWindowStyle}" Background="{StaticResource PlayKrossPageBrush}" Title="{DynamicResource Text0}" Icon="Assets/playkross-logo.png" Width="1180" Height="840" MinWidth="900" MinHeight="620" Closing="WindowClosing">
+<Window x:Class="PlayKross.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PlayKross.App.Localization" xmlns:controls="clr-namespace:PlayKross.App.Controls" Style="{StaticResource PlayKrossWindowStyle}" Background="{StaticResource PlayKrossPageBrush}" Title="{DynamicResource Text0}" Icon="Assets/playkross-logo.png" Width="1200" Height="860" MinWidth="920" MinHeight="640" Closing="WindowClosing">
   <Window.Resources>
     <local:TranslationConverter x:Key="Translate"/>
     <!-- Room/broadcast state shown in the header and action bar. -->
     <Style x:Key="StatePill" TargetType="Border">
-      <Setter Property="CornerRadius" Value="999"/><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="0,0,12,0"/><Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Background" Value="#0FFFFFFF"/><Setter Property="BorderBrush" Value="{StaticResource PlayKrossLine}"/>
+      <Setter Property="CornerRadius" Value="16"/><Setter Property="Padding" Value="13,7"/><Setter Property="Margin" Value="0,0,12,0"/><Setter Property="BorderThickness" Value="1"/><Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Background" Value="#128CA5FF"/><Setter Property="BorderBrush" Value="{StaticResource PlayKrossLine}"/>
       <Style.Triggers>
-        <DataTrigger Binding="{Binding IsJoined}" Value="True"><Setter Property="BorderBrush" Value="#335FD08A"/></DataTrigger>
-        <DataTrigger Binding="{Binding CaptureLive}" Value="True"><Setter Property="Background" Value="#33C2283B"/><Setter Property="BorderBrush" Value="#93404F"/></DataTrigger>
+        <DataTrigger Binding="{Binding IsJoined}" Value="True"><Setter Property="Background" Value="#143DDC97"/><Setter Property="BorderBrush" Value="#473DDC97"/></DataTrigger>
+        <DataTrigger Binding="{Binding CaptureLive}" Value="True"><Setter Property="Background" Value="#33FF4D6D"/><Setter Property="BorderBrush" Value="#99FF4D6D"/></DataTrigger>
       </Style.Triggers>
     </Style>
     <Style x:Key="StateDot" TargetType="Ellipse">
@@ -21,7 +21,7 @@
       <Setter Property="FontSize" Value="12.5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="{StaticResource PlayKrossTextSoft}"/><Setter Property="Text" Value="{DynamicResource Text38}"/>
       <Style.Triggers>
         <DataTrigger Binding="{Binding IsJoined}" Value="True"><Setter Property="Text" Value="{DynamicResource Text37}"/></DataTrigger>
-        <DataTrigger Binding="{Binding CaptureLive}" Value="True"><Setter Property="Text" Value="{DynamicResource Text36}"/><Setter Property="Foreground" Value="#FFD9DE"/></DataTrigger>
+        <DataTrigger Binding="{Binding CaptureLive}" Value="True"><Setter Property="Text" Value="{DynamicResource Text36}"/><Setter Property="Foreground" Value="{StaticResource PlayKrossLiveSoft}"/></DataTrigger>
       </Style.Triggers>
     </Style>
   </Window.Resources>
@@ -29,11 +29,14 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
     <!-- Header -->
-    <Border Grid.Row="0" Padding="24,14" Background="#CC0E182A" BorderBrush="{StaticResource PlayKrossLine}" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Padding="26,14" Background="#CC070A17" BorderBrush="{StaticResource PlayKrossLine}" BorderThickness="0,0,0,1">
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-          <Image Source="Assets/playkross-logo.png" Width="46" Height="46" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"><Image.Effect><DropShadowEffect Color="#6A94C5" Opacity="0.35" BlurRadius="16" ShadowDepth="2" Direction="270"/></Image.Effect></Image>
-          <StackPanel VerticalAlignment="Center"><TextBlock FontSize="21" FontWeight="Bold" Foreground="{StaticResource PlayKrossYellow}" Text="PlayKross"/><TextBlock FontSize="12.5" Foreground="{StaticResource PlayKrossMuted}" Text="{DynamicResource Text1}"/></StackPanel>
+          <Image Source="Assets/playkross-logo.png" Width="48" Height="48" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality"><Image.Effect><DropShadowEffect Color="#3D5BD9" Opacity="0.5" BlurRadius="18" ShadowDepth="3" Direction="270"/></Image.Effect></Image>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="23" FontWeight="Bold" Foreground="{StaticResource PlayKrossText}"><Run Text="Play"/><Run Foreground="{StaticResource PlayKrossYellow}" Text="Kross"/></TextBlock>
+            <TextBlock FontSize="12.5" Foreground="{StaticResource PlayKrossMuted}" Text="{DynamicResource Text1}"/>
+          </StackPanel>
         </StackPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
           <Border Style="{StaticResource StatePill}"><StackPanel Orientation="Horizontal"><Ellipse Style="{StaticResource StateDot}"/><TextBlock Style="{StaticResource StateText}"/></StackPanel></Border>
@@ -42,28 +45,31 @@
       </DockPanel>
     </Border>
 
-    <!-- Content -->
+    <!-- Content: three numbered steps (room, sources, quality) and the live details. -->
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <Grid Margin="24,22,24,8" MaxWidth="1320">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="380"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid Margin="26,24,26,8" MaxWidth="1340">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="400"/><ColumnDefinition Width="22"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0">
-          <!-- Room -->
-          <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+          <!-- 1 · Room -->
+          <Border Style="{StaticResource Card}" Padding="0">
             <StackPanel>
-              <Border Height="3" Background="{StaticResource PlayKrossAccentLine}" CornerRadius="14,14,0,0"/>
-              <StackPanel x:Name="ConnectionControls" Margin="20,16,20,12">
-                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text31}"/>
+              <Border Height="3" Margin="20,0" Background="{StaticResource PlayKrossAccentLine}" CornerRadius="0,0,3,3"/>
+              <StackPanel x:Name="ConnectionControls" Margin="22,18,22,14">
+                <DockPanel LastChildFill="False">
+                  <Border Style="{StaticResource StepBadge}"><TextBlock Style="{StaticResource StepNumber}" Text="1"/></Border>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text31}"/>
+                </DockPanel>
                 <TextBlock Style="{StaticResource CardSubtitle}" Text="{DynamicResource Text2}"/>
                 <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,6" Text="{DynamicResource Text3}"/>
                 <TextBox x:Name="Link" AutomationProperties.AutomationId="RoomLink" Text="{Binding RoomLink, UpdateSourceTrigger=PropertyChanged}"/>
                 <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Text4}"/>
                 <TextBox Text="{Binding Nickname, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button x:Name="JoinButton" Style="{StaticResource PrimaryButton}" Margin="0,18,0,8" MinHeight="42" Content="{DynamicResource Text5}" Click="JoinClick"/>
-                <Button Margin="0,0,0,8" MinHeight="40" Content="{DynamicResource Text10}" Click="WatchClick"/>
+                <Button x:Name="JoinButton" Style="{StaticResource PrimaryButton}" Margin="0,20,0,8" MinHeight="44" FontSize="14.5" Content="{DynamicResource Text5}" Click="JoinClick"/>
+                <Button Margin="0,0,0,8" MinHeight="42" Content="{DynamicResource Text10}" Click="WatchClick"/>
                 <UniformGrid Columns="2" Margin="0,0,-8,0">
                   <Button Content="{DynamicResource Text7}" Click="RenameClick"/>
-                  <Button Content="{DynamicResource Text8}" Click="CopyClick"/>
+                  <Button x:Name="CopyButton" Content="{DynamicResource Text8}" Click="CopyClick"/>
                   <Button Content="{DynamicResource Text9}" Click="ViewClick"/>
                   <Button Style="{StaticResource QuietButton}" Content="{DynamicResource Text6}" Click="LeaveClick" IsEnabled="{Binding IsJoined}"/>
                 </UniformGrid>
@@ -74,9 +80,12 @@
           <!-- Broadcast details -->
           <Border Style="{StaticResource Card}">
             <StackPanel>
-              <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text35}"/>
-              <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource PlayKrossTextSoft}" LineHeight="19"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="AppliedText"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
-              <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="9" Background="#0C1626" BorderBrush="{StaticResource PlayKrossLine}" BorderThickness="1">
+              <DockPanel LastChildFill="False">
+                <Ellipse Style="{StaticResource StateDot}" Width="10" Height="10" Margin="2,0,11,0"/>
+                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text35}"/>
+              </DockPanel>
+              <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{StaticResource PlayKrossTextSoft}" LineHeight="19"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="AppliedText"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
+              <Border Margin="0,12,0,0" Padding="13,11" CornerRadius="11" Background="{StaticResource PlayKrossInput}" BorderBrush="{StaticResource PlayKrossLine}" BorderThickness="1">
                 <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="{StaticResource PlayKrossMuted}"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="ObservedText"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
               </Border>
               <Button HorizontalAlignment="Left" Margin="0,14,0,0" Content="{DynamicResource Text29}" Click="ExportClick"/>
@@ -86,15 +95,18 @@
         </StackPanel>
 
         <StackPanel Grid.Column="2">
-          <!-- What to share -->
+          <!-- 2 · What to share -->
           <Border Style="{StaticResource Card}">
             <StackPanel x:Name="SelectionControls">
-              <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text33}"/>
+              <DockPanel LastChildFill="False">
+                <Border Style="{StaticResource StepBadge}"><TextBlock Style="{StaticResource StepNumber}" Text="2"/></Border>
+                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text33}"/>
+              </DockPanel>
               <TextBlock Style="{StaticResource CardSubtitle}" Text="{DynamicResource Text11}"/>
               <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,6" Text="{DynamicResource Text12}"/>
               <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <ComboBox x:Name="VideoSource" AutomationProperties.AutomationId="VideoSource" ItemsSource="{Binding Sources}" DisplayMemberPath="DisplayName" SelectedItem="{Binding Video}"/>
-                <Button Grid.Column="1" Margin="8,0,0,0" Content="{DynamicResource Text13}" Click="RefreshClick"/>
+                <Button Grid.Column="1" Margin="8,0,0,0" MinHeight="40" Content="{DynamicResource Text13}" Click="RefreshClick"/>
               </Grid>
               <Border Style="{StaticResource Divider}"/>
               <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Text14}"/>
@@ -105,17 +117,21 @@
                 <ComboBox x:Name="AudioSource" Grid.Row="1" Grid.Column="0" ItemsSource="{Binding AudioApplications}" DisplayMemberPath="DisplayName" SelectionChanged="AudioChanged" IsEnabled="False"/>
                 <controls:AudioOutputPicker x:Name="AudioOutput" Grid.Row="1" Grid.Column="2" Style="{StaticResource {x:Type ComboBox}}" IsEnabled="False"/>
               </Grid>
-              <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#FFDE9C"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="AudioEligibility.Reason"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
+              <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource PlayKrossWarn}"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="AudioEligibility.Reason"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
               <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Text20}"/>
               <Border Style="{StaticResource Divider}"/>
               <CheckBox x:Name="CpuFallbackChoice" Margin="0,10,0,0" IsChecked="{Binding AllowCpuFallback}" Content="{DynamicResource Text21}" ToolTip="{DynamicResource Text22}"/>
             </StackPanel>
           </Border>
 
-          <!-- Quality -->
+          <!-- 3 · Quality -->
           <Border Style="{StaticResource Card}">
             <StackPanel x:Name="SettingsControls">
-              <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text34}"/>
+              <DockPanel LastChildFill="False">
+                <Border Style="{StaticResource StepBadge}"><TextBlock Style="{StaticResource StepNumber}" Text="3"/></Border>
+                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Text34}"/>
+                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}"><TextBlock x:Name="QualitySummary" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource PlayKrossBlueSoft}" Text="1080p · 60 FPS · 15.0 Mbps"/></Border>
+              </DockPanel>
               <TextBlock Style="{StaticResource CardSubtitle}" Text="{DynamicResource Text23}"/>
               <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <ComboBox x:Name="Resolution" SelectedIndex="2" SelectionChanged="PresetChanged"><ComboBoxItem Content="480p" Tag="480"/><ComboBoxItem Content="720p" Tag="720"/><ComboBoxItem Content="1080p" Tag="1080"/></ComboBox>
@@ -132,16 +148,20 @@
     </ScrollViewer>
 
     <!-- Action bar -->
-    <Border Grid.Row="2" Padding="24,14" Background="#F20B1424" BorderBrush="{StaticResource PlayKrossLine}" BorderThickness="0,1,0,0">
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Grid.Row="2" Padding="26,14" Background="#F2050713" BorderBrush="{StaticResource PlayKrossLine}" BorderThickness="0,1,0,0">
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <StackPanel Orientation="Horizontal">
-          <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" MinWidth="210" MinHeight="46" FontSize="15" Margin="0,0,10,0" Content="{DynamicResource Text27}" Click="StartClick"/>
-          <Button Style="{StaticResource DangerButton}" MinWidth="150" MinHeight="46" Margin="0,0,20,0" Content="{DynamicResource Text28}" Click="StopClick"/>
+          <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" MinWidth="220" MinHeight="48" FontSize="15.5" Margin="0,0,10,0" Content="{DynamicResource Text27}" Click="StartClick"/>
+          <Button Style="{StaticResource DangerButton}" MinWidth="150" MinHeight="48" Margin="0,0,20,0" Content="{DynamicResource Text28}" Click="StopClick"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-          <Ellipse Style="{StaticResource StateDot}" Width="10" Height="10" Margin="0,0,10,0"/>
-          <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="700" Foreground="{StaticResource PlayKrossText}"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="Status"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
-        </StackPanel>
+        <DockPanel Grid.Column="1" VerticalAlignment="Center">
+          <Ellipse DockPanel.Dock="Left" Style="{StaticResource StateDot}" Width="10" Height="10" Margin="0,0,10,0"/>
+          <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource PlayKrossText}"><TextBlock.Text><MultiBinding Converter="{StaticResource Translate}"><Binding Path="Status"/><Binding Source="{x:Static local:Language.Current}" Path="Selected"/></MultiBinding></TextBlock.Text></TextBlock>
+        </DockPanel>
+        <!-- Shown only while this app is broadcasting. -->
+        <Border x:Name="LiveTimerChip" Grid.Column="2" Visibility="Collapsed" Margin="16,0,0,0" Padding="13,8" CornerRadius="16" VerticalAlignment="Center" Background="#33FF4D6D" BorderBrush="#99FF4D6D" BorderThickness="1">
+          <TextBlock x:Name="LiveTimerText" FontWeight="SemiBold" Foreground="{StaticResource PlayKrossLiveSoft}"/>
+        </Border>
       </Grid>
     </Border>
   </Grid>

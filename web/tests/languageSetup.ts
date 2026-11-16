@@ -5,3 +5,5 @@ import { setLanguage } from "../src/i18n";
 beforeEach(() => setLanguage("en"));
 // Remembered browser-broadcast quality must not leak between tests.
 beforeEach(() => localStorage.removeItem("playkross-broadcast-quality"));
+// A remembered nickname must not prefill another test's join form.
+beforeEach(() => localStorage.removeItem("playkross-nickname"));

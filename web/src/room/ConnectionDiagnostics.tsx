@@ -2,6 +2,7 @@ import { t, useLanguage } from "../i18n";
 import type { WhepDiagnostic } from "../media/WhepSession";
 import { useState } from "react";
 import { downloadBlob } from "./download";
+import { Icon } from "./Icon";
 
 export function ConnectionDiagnostics({ samples }: { samples: readonly WhepDiagnostic[] }) {
   useLanguage();
@@ -11,7 +12,7 @@ export function ConnectionDiagnostics({ samples }: { samples: readonly WhepDiagn
   const report = JSON.stringify({ version: 1, browser: navigator.userAgent, samples }, null, 2);
   const download = () => downloadBlob(new Blob([report], { type: "application/json" }), "playkross-connection-diagnostics.json");
   return <details className="connection-diagnostics diagnostics">
-    <summary aria-label={t("Connection diagnostics")} title={t("Connection diagnostics")}>↗</summary>
+    <summary aria-label={t("Connection diagnostics")} title={t("Connection diagnostics")}><Icon name="pulse" /></summary>
     <div className="diagnostics-content">
       <strong>{t("Connection diagnostics")}</strong>
       <p>{t("Last four connection results for this stream, including failed attempts. Export these after a reconnect problem.")}</p>
@@ -29,7 +30,7 @@ export function ConnectionDiagnostics({ samples }: { samples: readonly WhepDiagn
       <p>{t("Use Show report to select and copy the report in the in-app viewer. Browser viewers can also download it.")}</p>
       <button disabled={!samples.length} onClick={() => setShowReport(value => !value)}>{showReport ? t("Hide report") : t("Show report")}</button>{" "}
       {!embeddedViewer && <button disabled={!samples.length} onClick={download}>{t("Download connection report")}</button>}
-      {showReport && <textarea aria-label={t("Connection report")} readOnly value={report} rows={8} onFocus={event => event.currentTarget.select()} style={{ width: "100%", marginTop: 12 }} />}
+      {showReport && <textarea aria-label={t("Connection report")} readOnly value={report} rows={8} onFocus={event => event.currentTarget.select()} />}
     </div>
   </details>;
 }

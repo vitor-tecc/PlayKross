@@ -19,12 +19,18 @@ public partial class MainWindow : Window
     private Window? viewingWindow;
     private CancellationTokenSource? command;
     private bool closing, closed, synchronizingAudio;
+    private readonly System.Windows.Threading.DispatcherTimer liveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly System.Windows.Threading.DispatcherTimer copyFeedback = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly Stopwatch liveTime = new();
     public MainWindow()
     {
         InitializeComponent();
         Theme.WindowFrame.Apply(this);
         LanguagePicker.SelectedValue = AppLanguage.Current.Selected;
         UpdateLanguage();
+        UpdateQualitySummary();
+        liveTimer.Tick += (_, _) => ShowLiveTime();
+        copyFeedback.Tick += (_, _) => { copyFeedback.Stop(); CopyButton.SetResourceReference(ContentProperty, "Text8"); };
         root = Environment.CurrentDirectory;
         if (!File.Exists(Path.Combine(root, "config/dependencies.json")))
         {
@@ -34,7 +40,7 @@ public partial class MainWindow : Window
         roomClient = new(http); model = new(root, roomClient, playbackAudioGate); model.Nickname = AppLanguage.Text("Player"); DataContext = model;
         model.PropertyChanged += (_, args) => Dispatcher.InvokeAsync(() =>
         {
-            if (args.PropertyName == nameof(model.CaptureLive)) SetControls();
+            if (args.PropertyName == nameof(model.CaptureLive)) { SetControls(); UpdateLiveTimer(); }
             if (args.PropertyName == nameof(model.Audio))
             {
                 synchronizingAudio = true;
@@ -60,8 +66,36 @@ public partial class MainWindow : Window
         var texts = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
         foreach (var (key, text) in texts) Resources[key] = AppLanguage.Text(text);
         if (BitrateLabel is not null && Bitrate is not null) BitrateLabel.Text = AppLanguage.Text($"{Bitrate.Value:0.0} Mbps requested (megabits per second)");
+        if (liveTime.IsRunning) ShowLiveTime();
         System.Windows.Markup.XmlLanguage locale = System.Windows.Markup.XmlLanguage.GetLanguage(AppLanguage.Current.Selected);
         SetValue(FrameworkElement.LanguageProperty, locale);
+    }
+    // The action bar counts up while this app is broadcasting. A restart begins a new count.
+    private void UpdateLiveTimer()
+    {
+        if (model?.CaptureLive == true && !closing)
+        {
+            // CaptureLive is also re-announced while its value stays true.
+            if (liveTime.IsRunning) return;
+            liveTime.Restart(); ShowLiveTime();
+            LiveTimerChip.Visibility = Visibility.Visible; liveTimer.Start();
+        }
+        else
+        {
+            liveTimer.Stop(); liveTime.Reset();
+            LiveTimerChip.Visibility = Visibility.Collapsed;
+        }
+    }
+    private void ShowLiveTime()
+    {
+        var elapsed = liveTime.Elapsed;
+        var clock = elapsed.TotalHours >= 1 ? $"{(int)elapsed.TotalHours}:{elapsed.Minutes:00}:{elapsed.Seconds:00}" : $"{elapsed.Minutes}:{elapsed.Seconds:00}";
+        LiveTimerText.Text = AppLanguage.Text($"Live for {clock}");
+    }
+    private void UpdateQualitySummary()
+    {
+        if (QualitySummary is null || Bitrate is null || Resolution?.SelectedItem is not ComboBoxItem resolution || Fps?.SelectedItem is not ComboBoxItem fps) return;
+        QualitySummary.Text = $"{resolution.Tag}p · {fps.Tag} FPS · {Bitrate.Value:0.0} Mbps";
     }
     private void SetControls()
     {
@@ -109,8 +143,13 @@ public partial class MainWindow : Window
     {
         if (Bitrate is null || Resolution?.SelectedItem is not ComboBoxItem resolution || Fps?.SelectedItem is not ComboBoxItem fps) return;
         Bitrate.Value = (double)StreamSettings.DefaultFor(int.Parse(resolution.Tag.ToString()!), int.Parse(fps.Tag.ToString()!)).BitrateMbps;
+        UpdateQualitySummary();
     }
-    private void BitrateChanged(object sender, RoutedPropertyChangedEventArgs<double> args) { if (BitrateLabel is not null) BitrateLabel.Text = AppLanguage.Text($"{args.NewValue:0.0} Mbps requested (megabits per second)"); }
+    private void BitrateChanged(object sender, RoutedPropertyChangedEventArgs<double> args)
+    {
+        if (BitrateLabel is not null) BitrateLabel.Text = AppLanguage.Text($"{args.NewValue:0.0} Mbps requested (megabits per second)");
+        UpdateQualitySummary();
+    }
     private void AudioModeChanged(object sender, SelectionChangedEventArgs args)
     {
         if (synchronizingAudio || model is null || AudioSource is null || AudioOutput is null) return;
@@ -127,7 +166,15 @@ public partial class MainWindow : Window
     {
         if (model is not null && AudioModePicker.SelectedIndex == (int)AudioMode.Application && AudioSource.SelectedItem is SourceDescriptor source) model.SelectApplicationAudio(source);
     }
-    private void CopyClick(object sender, RoutedEventArgs args) { if (model!.RoomLink.Length > 0) Clipboard.SetText(model.RoomLink); }
+    private void CopyClick(object sender, RoutedEventArgs args)
+    {
+        if (model!.RoomLink.Length == 0) return;
+        // Another program can hold the clipboard open; the button then simply shows no confirmation.
+        try { Clipboard.SetText(model.RoomLink); }
+        catch (System.Runtime.InteropServices.ExternalException) { return; }
+        CopyButton.Content = AppLanguage.Text("Copied");
+        copyFeedback.Stop(); copyFeedback.Start();
+    }
     private void ViewClick(object sender, RoutedEventArgs args)
     {
         try { RoomHttpClient.ParseLink(model!.RoomLink); Process.Start(new ProcessStartInfo(model.RoomLink) { UseShellExecute = true }); }
@@ -145,6 +192,7 @@ public partial class MainWindow : Window
     private async void WindowClosing(object? sender, CancelEventArgs args)
     {
         if (closed) return; args.Cancel = true; if (closing) return; closing = true; command?.Cancel();
+        liveTimer.Stop(); copyFeedback.Stop();
         try { viewingWindow?.Close(); await model!.DisposeAsync(); }
         finally { http.Dispose(); closed = true; _ = Dispatcher.BeginInvoke(new Action(Close)); }
     }
