@@ -8,10 +8,9 @@ public sealed class AudioPolicyTests
     private static readonly ProcessIdentity Original = new(42, 1000, "C:\\Games\\game.exe");
     private static readonly SourceDescriptor Window = new("window:1:42:1000", SourceKind.Window, 1, Original, "Game 🎮");
     [Theory]
-    [InlineData(ProcessClassification.Discord)]
     [InlineData(ProcessClassification.OwnProcessTree)]
     [InlineData(ProcessClassification.Unknown)]
-    public void DiscordOwnPlaybackAndUnknownSourcesRemainIneligible(ProcessClassification classification)
+    public void OwnPlaybackAndUnknownSourcesRemainIneligible(ProcessClassification classification)
     {
         var result = AudioPolicy.Evaluate(Window, classification);
         Assert.False(result.Allowed);
@@ -28,6 +27,12 @@ public sealed class AudioPolicyTests
         Assert.Contains("tabs", result.Reason);
     }
     [Fact]
+    public void DiscordCanBeSelectedAndItsCallAudioIsDisclosed()
+    {
+        var result = AudioPolicy.Evaluate(Window, ProcessClassification.Discord);
+        Assert.True(result.Allowed); Assert.Contains("voices", result.Reason);
+    }
+    [Fact]
     public void ExplicitKnownApplicationCanUseExperimentalTreeAudio()
     {
         var result = AudioPolicy.Evaluate(Window, ProcessClassification.VerifiedApplication);
@@ -40,7 +45,7 @@ public sealed class AudioPolicyTests
     [Theory]
     [InlineData("C:/Steam/steamapps/common/Geometry Dash/GeometryDash.exe", true)]
     [InlineData("C:/Other/GeometryDash.exe", true)]
-    [InlineData("C:/Discord.exe", false)]
+    [InlineData("C:/Discord.exe", true)]
     [InlineData("C:/msedgewebview2.exe", true)]
     [InlineData("C:/PlayKross.exe", false)]
     [InlineData("C:/Game.exe", true)]
@@ -75,12 +80,12 @@ public sealed class AudioPolicyTests
         Assert.NotEmpty(result.Reason);
     }
 
-    [Fact]
-    public void SystemOutputRequiresMonitor()
+    [Theory]
+    [InlineData(SourceKind.Monitor)]
+    [InlineData(SourceKind.Window)]
+    public void SystemOutputWorksWithAnyVideoAndDisclosesMixedSound(SourceKind videoKind)
     {
-        var audio = new AudioSelection(AudioMode.SystemOutput, RenderEndpointId: "{render-speakers}");
-        Assert.False(AudioPolicy.EvaluateSelection(audio, SourceKind.Window).Allowed);
-        var result = AudioPolicy.EvaluateSelection(audio, SourceKind.Monitor);
+        var result = AudioPolicy.EvaluateSelection(new(AudioMode.SystemOutput, RenderEndpointId: "{render-speakers}"), videoKind);
         Assert.True(result.Allowed);
         Assert.Contains("Discord", result.Reason);
         Assert.Contains("playback", result.Reason);
@@ -97,15 +102,15 @@ public sealed class AudioPolicyTests
     }
 
     [Theory]
-    [InlineData("C:/Apps/DISCORDcanary.exe")]
     [InlineData("C:/Apps/PlayKross.exe")]
     [InlineData("C:/Apps/PlayKross.App.exe")]
     [InlineData("C:/Apps/obs64.exe")]
-    public void DiscordAndOwnPlaybackRemainIneligible(string image) =>
+    public void OwnPlaybackRemainsIneligible(string image) =>
         Assert.False(AudioPolicy.EvaluateSelection(new(AudioMode.Application, Original with { ExecutablePath = image }), SourceKind.Window).Allowed);
 
     [Theory]
     [InlineData("C:/Apps/chrome.exe")]
+    [InlineData("C:/Apps/DISCORDcanary.exe")]
     [InlineData("C:\\Apps\\MSEDGE.exe")]
     [InlineData("C:/Apps/msedgewebview2.exe")]
     [InlineData("C:/Apps/firefox.exe")]
@@ -116,7 +121,7 @@ public sealed class AudioPolicyTests
     [InlineData("C:/Windows/explorer.exe")]
     [InlineData("C:/Windows/rundll32.exe")]
     [InlineData("C:/Windows/dllhost.exe")]
-    public void BrowsersAndSharedHostsCanBeSelectedForApplicationAudio(string image) =>
+    public void BrowsersSharedHostsAndDiscordCanBeSelectedForApplicationAudio(string image) =>
         Assert.True(AudioPolicy.EvaluateSelection(new(AudioMode.Application, Original with { ExecutablePath = image }), SourceKind.Window).Allowed);
 
     [Fact]

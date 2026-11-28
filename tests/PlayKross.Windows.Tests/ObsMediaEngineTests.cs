@@ -134,8 +134,8 @@ public sealed class ObsMediaEngineTests
     {
         var helper = new FakeHelper(); var rpc = new FakeRpc();
         await using var engine = new ObsMediaEngine(helper, (_, _) => Task.FromResult<IObsRpcClient>(rpc));
-        var discord = Request.Video.Process! with { ExecutablePath = @"C:\Apps\Discord.exe" };
-        await Assert.ThrowsAsync<InvalidOperationException>(() => engine.PrepareAsync(Request with { Audio = new(AudioMode.Application, discord) }, CancellationToken.None));
+        var ownPlayback = Request.Video.Process! with { ExecutablePath = @"C:\Apps\PlayKross.exe" };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => engine.PrepareAsync(Request with { Audio = new(AudioMode.Application, ownPlayback) }, CancellationToken.None));
         Assert.Equal(0, helper.Starts);
     }
     [Fact]

@@ -16,7 +16,7 @@
   "Text14": "Audio — off by default",
   "Text15": "Off",
   "Text16": "Application",
-  "Text17": "System output (display sharing)",
+  "Text17": "System output (everything a device plays)",
   "Text18": "Application audio source",
   "Text19": "System render output — fixed until you select another output",
   "Text20": "Application audio captures the selected app and its child processes. System output captures mixed playback from the selected device, including Discord. In-app room sound is muted during system sharing. External browsers and other playback can still be captured; route them to a different output or choose application audio. No microphone is captured. Initialized capture and counters do not prove viewer audibility.",

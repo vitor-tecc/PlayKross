@@ -33,14 +33,8 @@ public class BroadcasterModel(Func<bool, IMediaEngine> engineFactory, IRoomClien
         get => video;
         set
         {
+            // System output stays selected for a window too; it then also captures other apps.
             video = value; Notify();
-            if (video?.Kind == SourceKind.Window && audio.Mode == AudioMode.SystemOutput)
-            {
-                Audio = AudioSelection.Off;
-                Status = CaptureLive
-                    ? "Audio off is staged for the selected window; current capture continues until Apply sources and settings (restart). System output requires sharing a display."
-                    : "Audio turned off: system output requires sharing a display. Select application audio for a window.";
-            }
             Notify(nameof(AudioEligibility));
         }
     }

@@ -19,16 +19,17 @@ public sealed class BroadcasterModelTests
         Assert.Contains("transfer route unverified", model.AppliedText, StringComparison.OrdinalIgnoreCase);
     }
     [Fact]
-    public async Task SwitchToWindowClearsSystemSelection()
+    public async Task SwitchToWindowKeepsSystemSelection()
     {
         await using var model = new BroadcasterModel(_ => new Media(), new Room(), new Catalog(), audioCatalog: new AudioCatalog());
         model.Video = new("monitor", SourceKind.Monitor, 1, null, "Display");
         await model.RefreshAsync(CancellationToken.None);
         model.SelectSystemAudio(model.AudioOutputs[0]);
+        var selected = model.Audio;
         model.Video = new("window", SourceKind.Window, 2, new(42, 100, "Game.exe"), "Game");
-        Assert.Equal(AudioSelection.Off, model.Audio);
-        Assert.Contains("off", model.Status, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("display", model.Status, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(selected, model.Audio);
+        Assert.True(model.AudioEligibility.Allowed);
+        Assert.Contains("other apps", model.AudioEligibility.Reason);
     }
     [Fact]
     public async Task MissingEndpointRemainsSelectedAndInvalidUntilReselection()
@@ -65,13 +66,13 @@ public sealed class BroadcasterModelTests
         var original = media.Request;
         var window = new SourceDescriptor("window", SourceKind.Window, 2, new(42, 100, "Game.exe"), "Game");
         model.Video = window;
-        Assert.Equal(AudioSelection.Off, model.Audio);
+        Assert.Equal(original!.Audio, model.Audio);
         Assert.Same(original, media.Request);
         Assert.Equal(1, media.Prepares);
         Assert.True(model.CaptureLive);
         await model.ApplySettingsAsync(CancellationToken.None);
         Assert.Equal(window, media.Request!.Video);
-        Assert.Equal(AudioSelection.Off, media.Request.Audio);
+        Assert.Equal(original.Audio, media.Request.Audio);
         Assert.Equal(2, media.Prepares);
         Assert.True(model.CaptureLive);
     }

@@ -21,9 +21,11 @@ public static class AudioPolicy
                 if (audio.Application is not null || string.IsNullOrWhiteSpace(audio.RenderEndpointId) ||
                     string.Equals(audio.RenderEndpointId.Trim(), "default", StringComparison.OrdinalIgnoreCase))
                     return new(false, "Select a concrete output device for system audio, without an application.");
-                return videoKind == SourceKind.Monitor
-                    ? new(true, "Captures this output's mixed sound, including Discord and incoming room playback. Avoid feedback.")
-                    : new(false, "System output audio requires sharing a display.");
+                // The owner accepts that the mixed output can include sound from other apps,
+                // whichever video source is shared.
+                return new(true, videoKind == SourceKind.Monitor
+                    ? "Captures this output's mixed sound, including Discord and incoming room playback. Avoid feedback."
+                    : "Captures this output's mixed sound, not only the shared window: other apps, Discord and incoming room playback are included. Avoid feedback.");
             default:
                 return new(false, "Unknown audio mode.");
         }
@@ -33,13 +35,14 @@ public static class AudioPolicy
     {
         if (source.Process is not { Pid: > 0, CreationFileTime: > 0 } || string.IsNullOrWhiteSpace(source.Process.ExecutablePath))
             return new(false, "Select a running application with an exact process identity for audio; a display does not select audio.");
-        return classification is ProcessClassification.Browser or ProcessClassification.SharedHost
+        return classification == ProcessClassification.Discord
+            ? new(true, "Captures Discord and its child processes, including other people's voices in calls. Avoid feedback.")
+            : classification is ProcessClassification.Browser or ProcessClassification.SharedHost
             ? new(true, "Captures this app and its child processes, potentially including other tabs, web Discord and room playback. Individual tabs are not isolated; avoid feedback.")
             : classification == ProcessClassification.VerifiedApplication
             ? new(true, "Experimental: captures this app and its child processes. Future children cannot be guaranteed excluded; keep Discord and room playback outside this app's process tree.")
             : new(false, classification switch
             {
-                ProcessClassification.Discord => "Discord audio cannot be captured.",
                 ProcessClassification.OwnProcessTree => "Room playback cannot be captured; this prevents feedback.",
                 _ => "This application's audio isolation has not been verified. Video remains available."
             });
@@ -49,7 +52,7 @@ public static class AudioPolicy
     {
         var image = process?.ExecutablePath?.Replace('/', '\\') ?? "";
         var name = image[(image.LastIndexOf('\\') + 1)..].ToLowerInvariant();
-        // Match the independent native ForbiddenImage exclusions; eligibility alone does
+        // Match the independent native AllowsApplicationAudioImage exclusions; eligibility alone does
         // not establish liveness, owner-tree membership or child-process isolation.
         var classification = name switch
         {
